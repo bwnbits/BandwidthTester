@@ -20,10 +20,11 @@ The app works similarly to a speed test tool but focuses on continuous bandwidth
 ## 🌐 Continuous Download Engine
 
 - Unlimited downloading
-- Data streamed directly from the internet
+- Four simultaneous download streams
+- Data streamed directly from the internet and discarded
 - Downloaded bytes are counted and discarded
 - No files are saved to device storage
-- Automatic retry on network failures
+- Automatic retry after network failures
 
 ---
 
@@ -31,26 +32,24 @@ The app works similarly to a speed test tool but focuses on continuous bandwidth
 
 The application displays:
 
-- Current download speed
-- Average download speed
-- Total data consumed
-- MB / GB tracking
+- Current and average download speed, sampled once per second
+- Total data consumed in MB, GB, or TB
 - Running duration
-- Remaining time
 - Download status
 
 ---
 
-## ⏱ Duration Controls
+## ⚠️ Data Usage Warning
 
-Available test durations:
+- Shows a data-usage warning whenever the app is opened and again before each download starts
+- The warning includes the total traffic consumed in the current session
+- Continuous downloads can use GBs or TBs of data until manually stopped
 
-- 5 minutes
-- 10 minutes
-- 30 minutes
-- 1 hour
-- 2 hours
-- Unlimited mode
+---
+
+## ⚙️ Settings
+
+- Includes a link to [github.com/bwnbits](https://github.com/bwnbits)
 
 ---
 
@@ -60,8 +59,10 @@ The application uses Android Foreground Service:
 
 - Continues downloading when app is minimized
 - Persistent notification
-- Live speed updates
-- Download statistics in notification
+- Live speed and traffic totals in the notification
+
+Android may impose foreground-service runtime limits or stop background work
+based on system policy, battery settings, and the device manufacturer.
 
 ---
 
@@ -121,12 +122,8 @@ Coming soon.
 
 ## Download APK
 
-Go to:
-
-GitHub Releases → Latest Release
-
-Download:
-BandwidthTester.apk
+Download the [debug APK](https://github.com/bwnbits/BandwidthTester/raw/main/releases/BandwidthTester-debug.apk)
+from this repository.
 
 Install on Android 8.0+
 
@@ -182,8 +179,12 @@ https://github.com/bwnbits
 
 # ⚠️ Disclaimer
 
-This application intentionally consumes internet bandwidth.
-
-Use responsibly and monitor your data plan usage.
-
-The developer is not responsible for excessive data consumption.
+This application continuously downloads and discards internet data. It can use
+large amounts of mobile or Wi-Fi data, including many GB or TB, until you stop
+the download manually. You are responsible for monitoring your usage and for
+any data charges, overages, loss, or other consequences resulting from using
+the application. The developer does not provide a promise of support or
+assistance. The software is provided "as is" under the [MIT License](LICENSE);
+to the maximum extent permitted by law, the authors and contributors disclaim
+warranties and liability for claims, damages, or other liability arising from
+the software or its use.
