@@ -6,6 +6,20 @@ import org.junit.Test
 
 class DownloadSessionTest {
     @Test
+    fun retryStatusIsVisibleUntilDownloadResumes() {
+        DownloadSession.start(nowNanos = 0L)
+
+        DownloadSession.reportRetry("Connection refused")
+        DownloadSession.update(nowNanos = 1_000_000_000L)
+        assertEquals("Retrying download: Connection refused", DownloadSession.stats.value.status)
+
+        DownloadSession.recordBytes(16_384L)
+        assertEquals("Running", DownloadSession.stats.value.status)
+
+        DownloadSession.stop(nowNanos = 2_000_000_000L)
+    }
+
+    @Test
     fun updatesCurrentAndAverageSpeedAndRetainsTrafficOnStop() {
         DownloadSession.start(nowNanos = 0L)
         DownloadSession.recordBytes(1_000_000L)

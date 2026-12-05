@@ -36,7 +36,11 @@ class DownloadService : Service() {
         if (downloaderJob?.isActive != true) {
             DownloadSession.start()
             downloaderJob = scope.launch {
-                Downloader().startDownload(DOWNLOAD_THREAD_COUNT, DownloadSession::recordBytes)
+                Downloader().startDownload(
+                    DOWNLOAD_THREAD_COUNT,
+                    DownloadSession::recordBytes,
+                    DownloadSession::reportRetry
+                )
             }
             statsJob = scope.launch {
                 while (isActive) {

@@ -25,7 +25,8 @@ class Downloader {
 
     suspend fun startDownload(
         threadCount: Int,
-        onBytesRead: (Long) -> Unit
+        onBytesRead: (Long) -> Unit,
+        onRetry: (String) -> Unit
     ) = coroutineScope {
         require(threadCount > 0) { "threadCount must be positive" }
 
@@ -36,6 +37,7 @@ class Downloader {
                         downloadOnce(onBytesRead)
                     } catch (exception: IOException) {
                         currentCoroutineContext().ensureActive()
+                        onRetry(exception.localizedMessage ?: "Network request failed")
                         delay(RETRY_DELAY_MILLIS)
                     }
                 }
@@ -47,7 +49,7 @@ class Downloader {
         suspendCancellableCoroutine { continuation ->
             val call = client.newCall(
                 Request.Builder()
-                    .url(testUrl)
+                    .url(TEST_URL)
                     .build()
             )
             continuation.invokeOnCancellation { call.cancel() }
@@ -86,6 +88,7 @@ class Downloader {
         }
 
     private companion object {
+        const val TEST_URL = "https://speed.cloudflare.com/__down?bytes=25000000"
         const val BUFFER_SIZE = 16 * 1024
         const val RETRY_DELAY_MILLIS = 2_000L
     }

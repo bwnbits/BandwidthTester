@@ -21,6 +21,7 @@ The app works similarly to a speed test tool but focuses on continuous bandwidth
 
 - Unlimited downloading
 - Four simultaneous download streams
+- Downloads streamed from Cloudflare's speed-test endpoint
 - Data streamed directly from the internet and discarded
 - Downloaded bytes are counted and discarded
 - No files are saved to device storage

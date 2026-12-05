@@ -22,6 +22,9 @@ object DownloadSession {
     @Volatile
     private var isRunning = false
 
+    @Volatile
+    private var currentStatus = "Stopped"
+
     @Synchronized
     fun start(nowNanos: Long = System.nanoTime()) {
         totalBytes.set(0L)
@@ -29,12 +32,27 @@ object DownloadSession {
         lastSampleAtNanos = nowNanos
         bytesAtLastSample = 0L
         isRunning = true
-        _stats.value = DownloadStats(isRunning = true, status = "Running")
+        currentStatus = "Running"
+        _stats.value = DownloadStats(isRunning = true, status = currentStatus)
     }
 
     @Synchronized
     fun recordBytes(bytes: Long) {
-        if (isRunning) totalBytes.addAndGet(bytes)
+        if (isRunning) {
+            totalBytes.addAndGet(bytes)
+            if (currentStatus != "Running") {
+                currentStatus = "Running"
+                _stats.value = _stats.value.copy(status = currentStatus)
+            }
+        }
+    }
+
+    @Synchronized
+    fun reportRetry(reason: String) {
+        if (isRunning) {
+            currentStatus = "Retrying download: $reason"
+            _stats.value = _stats.value.copy(status = currentStatus)
+        }
     }
 
     @Synchronized
@@ -56,8 +74,8 @@ object DownloadSession {
             averageSpeedMbps = averageSpeedMbps,
             totalBytesDownloaded = bytes,
             elapsedSeconds = elapsedSeconds,
-            isRunning = true,
-            status = "Running"
+            isRunning = isRunning,
+            status = currentStatus
         )
         bytesAtLastSample = bytes
         lastSampleAtNanos = nowNanos
@@ -66,11 +84,12 @@ object DownloadSession {
     @Synchronized
     fun stop(nowNanos: Long = System.nanoTime()) {
         isRunning = false
+        currentStatus = "Stopped"
         update(nowNanos)
         _stats.value = _stats.value.copy(
             currentSpeedMbps = 0.0,
             isRunning = false,
-            status = "Stopped"
+            status = currentStatus
         )
     }
 
